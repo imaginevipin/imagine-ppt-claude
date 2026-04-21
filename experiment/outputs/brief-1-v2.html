@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Imagine OS — V2: Image-Rich, Light/Dark</title>
+<style>
+@font-face { font-family: 'PP Neue Montreal'; src: url('../../assets/fonts/PPNeueMontreal-Light.otf') format('opentype'); font-weight: 300; }
+@font-face { font-family: 'PP Neue Montreal'; src: url('../../assets/fonts/PPNeueMontreal-Regular.otf') format('opentype'); font-weight: 400; }
+@font-face { font-family: 'PP Neue Montreal'; src: url('../../assets/fonts/PPNeueMontreal-Book.otf') format('opentype'); font-weight: 450; }
+@font-face { font-family: 'PP Neue Montreal'; src: url('../../assets/fonts/PPNeueMontreal-Medium.otf') format('opentype'); font-weight: 500; }
+@font-face { font-family: 'PP Neue Montreal'; src: url('../../assets/fonts/PPNeueMontreal-SemiBold.otf') format('opentype'); font-weight: 600; }
+@font-face { font-family: 'PP Neue Montreal'; src: url('../../assets/fonts/PPNeueMontreal-Bold.otf') format('opentype'); font-weight: 700; }
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100vh; background: #111;
+  overflow: hidden; font-family: 'PP Neue Montreal', sans-serif;
+}
+.deck-wrapper {
+  width: 1920px; height: 1080px;
+  position: absolute; top: 0; left: 0;
+  transform-origin: top left;
+}
+.slide {
+  width: 1920px; height: 1080px; position: absolute; top: 0; left: 0;
+  display: none; overflow: hidden; font-family: 'PP Neue Montreal', sans-serif;
+}
+.slide.active { display: flex; }
+
+/* Full-bleed image utility */
+.img-fill { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Footer */
+.footer {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 64px; background: #0d0d0d;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 64px; z-index: 10;
+}
+.footer-label { font-size: 13px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: #fff; }
+.footer-logo { height: 28px; }
+
+/* Nav */
+.nav-controls {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; display: flex; gap: 10px; align-items: center;
+}
+.nav-btn {
+  padding: 8px 22px; background: rgba(20,20,20,0.85); color: #fff;
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; cursor: pointer;
+  font-family: 'PP Neue Montreal', sans-serif; font-size: 12px; font-weight: 500;
+  letter-spacing: 1px; transition: background 0.2s; backdrop-filter: blur(8px);
+}
+.nav-btn:hover { background: rgba(236,78,11,0.8); border-color: #ec4e0b; }
+.slide-counter { color: rgba(255,255,255,0.5); font-size: 12px; font-family: 'PP Neue Montreal', sans-serif; min-width: 60px; text-align: center; }
+
+/* Shared tokens */
+.accent { color: #ec4e0b; }
+.ol { font-size: 13px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: #ec4e0b; margin-bottom: 16px; }
+
+/* Cards */
+.card-d { background: #1e1e1e; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
+.card-l { background: #fff; border: 1px solid rgba(0,0,0,0.07); border-radius: 10px; }
+
+/* Glassmorphic card */
+.glass { background: rgba(255,255,255,0.07); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; }
+
+/* Bullet list — dark */
+.bl-d { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.bl-d li { padding-left: 20px; border-left: 4px solid #ec4e0b; font-size: 22px; font-weight: 400; color: #d8d8d8; line-height: 1.35; }
+
+/* Bullet list — light */
+.bl-l { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.bl-l li { padding-left: 20px; border-left: 4px solid #ec4e0b; font-size: 22px; font-weight: 400; color: #1a1a1a; line-height: 1.35; }
+
+/* ───────────── VARIABLES ───────────── */
+/* Define image URLs as CSS vars for reuse */
+:root {
+  --sofa1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Kingston%20Sofa/Kingston%20Sofa_image%201.webp');
+  --sofa2: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Kingston%20Sofa/Kingston%20Sofa_image%202.webp');
+  --bed1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Modern%20Bed%20Frame/Modern%20Bed%20Frame_image%201.webp');
+  --bed2: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Modern%20Bed%20Frame/Modern%20Bed%20Frame_image%202.webp');
+  --chair1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Milo%20Upholstered%20Arm%20Chair/Milo%20Upholstered%20Arm%20Chair_image%201.webp');
+  --sectional1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Melrose%20Upholstered%20Sectional/Melrose%20Upholstered%20Sectional_image%201.webp');
+  --sectional2: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Melrose%20Upholstered%20Sectional/Melrose%20Upholstered%20Sectional_image%202.webp');
+  --dining1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Aura%20Solid%20Wood%20Dining%20Table/Aura%20Solid%20Wood%20Dining%20Table_image%201.webp');
+  --lounge1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Modern%20Lounge%20Chair/Modern%20Lounge%20Chair_image%201.webp');
+  --corbel1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Corbel%20King%20Bed%20Frame/Corbel%20King%20Bed%20Frame_image%201.webp');
+  --chandelier1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Lighting/Marilyn%20Chandelier/Marilyn%20Chandelier_image%201.webp');
+  --lamp1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Lighting/Basra%20Floor%20Lamp/Basra%20Floor%20Lamp_image%201.webp');
+  --mattress1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Mattress/Honeycomb%20Mattress/Honeycomb%20Mattress_image%201.webp');
+  --mattress2: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Mattress/Honeycomb%20Mattress/Honeycomb%20Mattress_image%202.webp');
+  --firepit1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Outdoor/Outdoor%20Modern%20Fire%20Pit/Outdoor%20Modern%20Fire%20Pit_image%201.webp');
+  --outdoordining1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Outdoor/Teak%20Outdoor%20Dining%20Table/Teak%20Outdoor%20Dining%20Table_image%201.webp');
+  --outdoorchair1: url('https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Outdoor/Outdoor%20Chair/Outdoor%20Chair_image%201.webp');
+}
+</style>
+</head>
+<body>
+<div class="deck-wrapper" id="deck">
+
+<!-- ══════════════════════════════════
+     S1 — COVER
+     Dark left panel · Image mosaic right
+═══════════════════════════════════ -->
+<div class="slide active" style="background:#141414;">
+  <!-- Left dark panel -->
+  <div style="width:44%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px; position:relative; z-index:2; flex-shrink:0;">
+    <img src="../../assets/Logos/Horizontal Light.png" alt="imagine.io" style="width:260px; margin-bottom:64px;">
+    <p style="font-size:14px; color:#555; text-transform:uppercase; letter-spacing:2.5px; font-weight:500; margin-bottom:20px;">Platform Overview</p>
+    <h1 style="font-size:44px; font-weight:400; color:#fff; line-height:1.2; letter-spacing:-0.5px; max-width:560px;">
+      Reimagining how products are experienced, created, and used across every environment
+    </h1>
+  </div>
+  <!-- Right image mosaic -->
+  <div style="flex:1; height:100%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr 1fr; gap:3px;">
+    <div style="background-image:var(--sofa1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--corbel1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--chandelier1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--dining1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--outdoordining1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--chair1); background-size:cover; background-position:center;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S2 — THE PROBLEM
+     Light · Left text · Right image
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8;">
+  <!-- Left content -->
+  <div style="width:46%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px 128px; flex-shrink:0;">
+    <div class="ol">The Problem</div>
+    <h2 style="font-size:56px; font-weight:400; color:#141414; letter-spacing:-1.5px; line-height:1.1; margin-bottom:56px;">Products are <span class="accent">broken</span> by design</h2>
+    <ul class="bl-l">
+      <li>Static SKUs with no interactivity or flexibility</li>
+      <li>Disconnected tools — no unified way to generate, reuse, or deploy assets</li>
+      <li>No coherent platform for managing product data at scale</li>
+    </ul>
+  </div>
+  <!-- Right image -->
+  <div style="flex:1; height:100%; position:relative; overflow:hidden;">
+    <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Melrose%20Upholstered%20Sectional/Melrose%20Upholstered%20Sectional_image%201.webp" class="img-fill" alt="Lifestyle">
+    <div style="position:absolute; inset:0; background:linear-gradient(to right, #f2ede8 0%, transparent 8%);"></div>
+  </div>
+  <div class="footer"><span class="footer-label">The Problem</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S3 — THE OPPORTUNITY
+     Dark · Left attributes · Right image
+═══════════════════════════════════ -->
+<div class="slide" style="background:#141414;">
+  <!-- Left content -->
+  <div style="width:48%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px 128px; flex-shrink:0;">
+    <div class="ol">The Opportunity</div>
+    <h2 style="font-size:56px; font-weight:400; color:#fff; letter-spacing:-1.5px; line-height:1.1; margin-bottom:52px;">Products should not be <span class="accent">static</span></h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+      <div style="display:flex; align-items:center; gap:14px; padding:18px 20px; background:#1e1e1e; border-radius:8px; border:1px solid rgba(255,255,255,0.07);">
+        <div style="width:10px; height:10px; border-radius:50%; background:#ec4e0b; flex-shrink:0;"></div>
+        <p style="font-size:20px; font-weight:400; color:#e0e0e0;">Interactive</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:18px 20px; background:#1e1e1e; border-radius:8px; border:1px solid rgba(255,255,255,0.07);">
+        <div style="width:10px; height:10px; border-radius:50%; background:#ec4e0b; flex-shrink:0;"></div>
+        <p style="font-size:20px; font-weight:400; color:#e0e0e0;">Configurable</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:18px 20px; background:#1e1e1e; border-radius:8px; border:1px solid rgba(255,255,255,0.07);">
+        <div style="width:10px; height:10px; border-radius:50%; background:#ec4e0b; flex-shrink:0;"></div>
+        <p style="font-size:20px; font-weight:400; color:#e0e0e0;">Generative</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:18px 20px; background:#1e1e1e; border-radius:8px; border:1px solid rgba(255,255,255,0.07);">
+        <div style="width:10px; height:10px; border-radius:50%; background:#ec4e0b; flex-shrink:0;"></div>
+        <p style="font-size:20px; font-weight:400; color:#e0e0e0;">Reusable</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:18px 20px; background:#1e1e1e; border-radius:8px; border:1px solid rgba(255,255,255,0.07);">
+        <div style="width:10px; height:10px; border-radius:50%; background:#ec4e0b; flex-shrink:0;"></div>
+        <p style="font-size:20px; font-weight:400; color:#e0e0e0;">Environment-ready</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:18px 20px; background:#1e1e1e; border-radius:8px; border:1px solid rgba(255,255,255,0.07);">
+        <div style="width:10px; height:10px; border-radius:50%; background:#ec4e0b; flex-shrink:0;"></div>
+        <p style="font-size:20px; font-weight:400; color:#e0e0e0;">Connected</p>
+      </div>
+    </div>
+  </div>
+  <!-- Right image -->
+  <div style="flex:1; height:100%; position:relative; overflow:hidden;">
+    <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Kingston%20Sofa/Kingston%20Sofa_image%201.webp" class="img-fill" alt="Lifestyle">
+    <div style="position:absolute; inset:0; background:linear-gradient(to right, #141414 0%, transparent 10%);"></div>
+  </div>
+  <div class="footer"><span class="footer-label">The Opportunity</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S4 — OUR DIRECTION
+     Light · Left quote · Right image
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8;">
+  <!-- Left content -->
+  <div style="width:46%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px 128px; flex-shrink:0;">
+    <div class="ol">Our Direction</div>
+    <h2 style="font-size:54px; font-weight:400; color:#141414; letter-spacing:-1.5px; line-height:1.15; margin-bottom:40px;">A platform where products exist as <span class="accent">interactive systems</span></h2>
+    <div style="padding:28px 32px; background:#fff; border-radius:10px; border-left:5px solid #ec4e0b; margin-bottom:40px;">
+      <p style="font-size:21px; color:#444; line-height:1.6; font-style:italic;">Not static files. Not disconnected tools. A unified, living product layer that can be explored, controlled, generated, and deployed.</p>
+    </div>
+    <ul class="bl-l" style="gap:16px;">
+      <li style="font-size:19px;">Explored and configured in real time</li>
+      <li style="font-size:19px;">Deployed across digital and physical environments</li>
+      <li style="font-size:19px;">Managed across the full product lifecycle</li>
+    </ul>
+  </div>
+  <!-- Right image -->
+  <div style="flex:1; height:100%; position:relative; overflow:hidden;">
+    <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Aura%20Solid%20Wood%20Dining%20Table/Aura%20Solid%20Wood%20Dining%20Table_image%201.webp" class="img-fill" alt="Dining Table">
+    <div style="position:absolute; inset:0; background:linear-gradient(to right, #f2ede8 0%, transparent 10%);"></div>
+  </div>
+  <div class="footer"><span class="footer-label">Our Direction</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S5 — INTERACTION MODEL
+     GLASSMORPHIC — full-bleed bg image
+═══════════════════════════════════ -->
+<div class="slide" style="position:relative;">
+  <!-- Background image -->
+  <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Modern%20Bed%20Frame/Modern%20Bed%20Frame_image%201.webp" class="img-fill" style="position:absolute; inset:0;" alt="bg">
+  <!-- Dark overlay -->
+  <div style="position:absolute; inset:0; background:rgba(10,10,10,0.72);"></div>
+  <!-- Content -->
+  <div style="position:relative; z-index:2; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:80px 140px;">
+    <div class="ol" style="text-align:center; margin-bottom:20px;">A New Interaction Model</div>
+    <h2 style="font-size:66px; font-weight:400; color:#fff; text-align:center; letter-spacing:-2px; line-height:1.1; max-width:1100px; margin-bottom:72px;">
+      They interact directly with products —<br>or <span class="accent">describe what they want.</span>
+    </h2>
+    <div style="display:flex; gap:24px; width:100%; max-width:1100px;">
+      <div class="glass" style="flex:1; padding:44px 48px; display:flex; flex-direction:column; gap:16px;">
+        <div style="width:44px; height:3px; background:#ec4e0b;"></div>
+        <h3 style="font-size:24px; font-weight:500; color:#fff;">Direct Interaction</h3>
+        <p style="font-size:18px; color:rgba(255,255,255,0.7); line-height:1.6;">Interact precisely with products — manual configuration, real-time feedback, full parameter access.</p>
+      </div>
+      <div class="glass" style="flex:1; padding:44px 48px; display:flex; flex-direction:column; gap:16px;">
+        <div style="width:44px; height:3px; background:#ec4e0b;"></div>
+        <h3 style="font-size:24px; font-weight:500; color:#fff;">Agent Interaction</h3>
+        <p style="font-size:18px; color:rgba(255,255,255,0.7); line-height:1.6;">Describe what you want in natural language — the system configures, generates, and deploys automatically.</p>
+      </div>
+      <div class="glass" style="flex:1; padding:44px 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; border-color:rgba(236,78,11,0.35); background:rgba(236,78,11,0.1);">
+        <p style="font-size:20px; color:#ec4e0b; font-weight:500; line-height:1.5;">The system responds in real time</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Interaction Model</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S6 — DIRECT + AGENT
+     Dark · Two columns · Bigger text
+═══════════════════════════════════ -->
+<div class="slide" style="background:#141414;">
+  <div style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 80px 128px; border-right:1px solid rgba(255,255,255,0.07);">
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:40px;">
+      <div style="width:44px; height:44px; border-radius:50%; background:#ec4e0b; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <h3 style="font-size:34px; font-weight:500; color:#fff;">Direct Interaction</h3>
+    </div>
+    <ul class="bl-d" style="gap:24px;">
+      <li>Manual configuration with precise control</li>
+      <li>Real-time feedback on every change</li>
+      <li>Full access to all product parameters</li>
+    </ul>
+  </div>
+  <div style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 80px 128px;">
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:40px;">
+      <div style="width:44px; height:44px; border-radius:50%; background:#ec4e0b; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+      </div>
+      <h3 style="font-size:34px; font-weight:500; color:#fff;">Agent Interaction</h3>
+    </div>
+    <ul class="bl-d" style="gap:24px;">
+      <li>Intent-based input in natural language</li>
+      <li>Faster workflows through automation</li>
+      <li>System-wide orchestration at scale</li>
+    </ul>
+  </div>
+  <div class="footer"><span class="footer-label">Direct + Agent Interaction</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S7 — AGENT CAPABILITIES
+     Light · Numbered list left · Image right
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8;">
+  <!-- Left content -->
+  <div style="width:46%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px 128px; flex-shrink:0;">
+    <div class="ol">Agent-Controlled Systems</div>
+    <h2 style="font-size:52px; font-weight:400; color:#141414; letter-spacing:-1.5px; line-height:1.15; margin-bottom:52px;">The platform becomes something you can <span class="accent">direct</span></h2>
+    <div style="display:flex; flex-direction:column; gap:0;">
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(0,0,0,0.08); align-items:flex-start;">
+        <span style="font-size:32px; font-weight:600; color:#ec4e0b; line-height:1; flex-shrink:0; width:36px;">01</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414; margin-bottom:6px;">Configure via intent</h3><p style="font-size:16px; color:#777; line-height:1.5;">Describe what you need — the agent handles it</p></div>
+      </div>
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(0,0,0,0.08); align-items:flex-start;">
+        <span style="font-size:32px; font-weight:600; color:#ec4e0b; line-height:1; flex-shrink:0; width:36px;">02</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414; margin-bottom:6px;">Generate automatically</h3><p style="font-size:16px; color:#777; line-height:1.5;">Outputs without manual steps or tool switching</p></div>
+      </div>
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(0,0,0,0.08); align-items:flex-start;">
+        <span style="font-size:32px; font-weight:600; color:#ec4e0b; line-height:1; flex-shrink:0; width:36px;">03</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414; margin-bottom:6px;">Explore assets & environments</h3><p style="font-size:16px; color:#777; line-height:1.5;">Navigate through natural language queries</p></div>
+      </div>
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(0,0,0,0.08); border-bottom:1px solid rgba(0,0,0,0.08); align-items:flex-start;">
+        <span style="font-size:32px; font-weight:600; color:#ec4e0b; line-height:1; flex-shrink:0; width:36px;">04</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414; margin-bottom:6px;">Query & manage at scale</h3><p style="font-size:16px; color:#777; line-height:1.5;">Monitor and operate the full platform</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- Right image -->
+  <div style="flex:1; height:100%; position:relative; overflow:hidden;">
+    <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Milo%20Upholstered%20Arm%20Chair/Milo%20Upholstered%20Arm%20Chair_image%201.webp" class="img-fill" alt="Chair">
+    <div style="position:absolute; inset:0; background:linear-gradient(to right, #f2ede8 0%, transparent 10%);"></div>
+  </div>
+  <div class="footer"><span class="footer-label">Agent-Controlled Systems</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S8 — FOUR CAPABILITIES
+     Dark · 4 image cards
+═══════════════════════════════════ -->
+<div class="slide" style="background:#141414; flex-direction:column;">
+  <div style="padding:64px 64px 32px;">
+    <div class="ol">What This Looks Like</div>
+    <h2 style="font-size:52px; font-weight:400; color:#fff; letter-spacing:-1.5px; line-height:1.1;">Four <span class="accent">connected</span> capabilities</h2>
+  </div>
+  <div style="flex:1; display:grid; grid-template-columns:repeat(4,1fr); gap:3px; padding:0 64px 84px; overflow:hidden;">
+    <!-- Explore -->
+    <div class="card-d" style="display:flex; flex-direction:column; overflow:hidden; border-radius:10px;">
+      <div style="flex:1; background-image:var(--sofa2); background-size:cover; background-position:center; position:relative; min-height:300px;">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(18,18,18,0.9) 0%, transparent 50%);"></div>
+      </div>
+      <div style="padding:28px 32px; border-top:none;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <div style="width:4px; height:28px; background:#ec4e0b; border-radius:2px; flex-shrink:0;"></div>
+          <h3 style="font-size:26px; font-weight:500; color:#fff;">Explore</h3>
+        </div>
+        <p style="font-size:17px; color:#666; line-height:1.55;">Discover product systems and environments through interface or intent</p>
+      </div>
+    </div>
+    <!-- Control -->
+    <div class="card-d" style="display:flex; flex-direction:column; overflow:hidden; border-radius:10px;">
+      <div style="flex:1; background-image:var(--lounge1); background-size:cover; background-position:center; position:relative; min-height:300px;">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(18,18,18,0.9) 0%, transparent 50%);"></div>
+      </div>
+      <div style="padding:28px 32px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <div style="width:4px; height:28px; background:#ec4e0b; border-radius:2px; flex-shrink:0;"></div>
+          <h3 style="font-size:26px; font-weight:500; color:#fff;">Control</h3>
+        </div>
+        <p style="font-size:17px; color:#666; line-height:1.55;">Interact directly or through agent-driven commands</p>
+      </div>
+    </div>
+    <!-- Generate -->
+    <div class="card-d" style="display:flex; flex-direction:column; overflow:hidden; border-radius:10px;">
+      <div style="flex:1; background-image:var(--chandelier1); background-size:cover; background-position:center; position:relative; min-height:300px;">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(18,18,18,0.9) 0%, transparent 50%);"></div>
+      </div>
+      <div style="padding:28px 32px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <div style="width:4px; height:28px; background:#ec4e0b; border-radius:2px; flex-shrink:0;"></div>
+          <h3 style="font-size:26px; font-weight:500; color:#fff;">Generate</h3>
+        </div>
+        <p style="font-size:17px; color:#666; line-height:1.55;">Create outputs, scenes, and assets from any product system</p>
+      </div>
+    </div>
+    <!-- Operate -->
+    <div class="card-d" style="display:flex; flex-direction:column; overflow:hidden; border-radius:10px;">
+      <div style="flex:1; background-image:var(--dining1); background-size:cover; background-position:center; position:relative; min-height:300px;">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(18,18,18,0.9) 0%, transparent 50%);"></div>
+      </div>
+      <div style="padding:28px 32px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <div style="width:4px; height:28px; background:#ec4e0b; border-radius:2px; flex-shrink:0;"></div>
+          <h3 style="font-size:26px; font-weight:500; color:#fff;">Operate</h3>
+        </div>
+        <p style="font-size:17px; color:#666; line-height:1.55;">Manage, monitor, and deploy across the full lifecycle</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Platform Capabilities</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S9 — CORE IDEA
+     GLASSMORPHIC — fire pit bg
+═══════════════════════════════════ -->
+<div class="slide" style="position:relative;">
+  <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Outdoor/Outdoor%20Modern%20Fire%20Pit/Outdoor%20Modern%20Fire%20Pit_image%201.webp" class="img-fill" style="position:absolute; inset:0;" alt="bg">
+  <div style="position:absolute; inset:0; background:rgba(8,8,8,0.75);"></div>
+  <!-- Content -->
+  <div style="position:relative; z-index:2; width:100%; height:100%; display:flex; align-items:center; padding:88px 80px 128px;">
+    <!-- Left: big quote -->
+    <div style="width:50%; padding-right:64px; border-right:1px solid rgba(255,255,255,0.1);">
+      <div class="ol" style="margin-bottom:20px;">The Core Idea</div>
+      <h2 style="font-size:52px; font-weight:400; color:#fff; letter-spacing:-1.5px; line-height:1.2; margin-bottom:32px;">A single product system can power <span class="accent">multiple experiences, outputs, environments, and use cases</span></h2>
+      <p style="font-size:19px; color:rgba(255,255,255,0.5); line-height:1.6;">One system. Zero silos. Full lifecycle.</p>
+    </div>
+    <!-- Right: glass domain tiles -->
+    <div style="flex:1; padding-left:64px; display:flex; flex-direction:column; gap:16px;">
+      <p style="font-size:13px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:2.5px; font-weight:500; margin-bottom:8px;">Across every domain</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="glass" style="padding:22px 28px; text-align:center;"><p style="font-size:20px; color:#ec4e0b; font-weight:500;">Commerce</p></div>
+        <div class="glass" style="padding:22px 28px; text-align:center;"><p style="font-size:20px; color:#ec4e0b; font-weight:500;">Marketing</p></div>
+        <div class="glass" style="padding:22px 28px; text-align:center;"><p style="font-size:20px; color:#ec4e0b; font-weight:500;">Simulation</p></div>
+        <div class="glass" style="padding:22px 28px; text-align:center;"><p style="font-size:20px; color:#ec4e0b; font-weight:500;">Robotics</p></div>
+        <div class="glass" style="padding:22px 28px; text-align:center; grid-column:1/-1;"><p style="font-size:20px; color:#ec4e0b; font-weight:500;">Operations</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">The Core Idea</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S10 — OUTPUTS → ENVIRONMENTS
+     Light · Left content · Right image grid
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8;">
+  <!-- Left -->
+  <div style="width:48%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px 128px; flex-shrink:0;">
+    <div class="ol">Outputs Become Environments</div>
+    <h2 style="font-size:52px; font-weight:400; color:#141414; letter-spacing:-1.5px; line-height:1.15; margin-bottom:16px;">Outputs are not just <span class="accent">images</span></h2>
+    <p style="font-size:19px; color:#777; margin-bottom:44px; line-height:1.5;">They become structured worlds — reusable, deployable, and ready for every environment.</p>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card-l" style="display:flex; align-items:center; gap:20px; padding:22px 28px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><p style="font-size:14px; font-weight:600; color:#ec4e0b;">01</p></div>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414;">Structured scenes</h3><p style="font-size:15px; color:#888; margin-top:3px;">Organized environment data for immediate use</p></div>
+      </div>
+      <div class="card-l" style="display:flex; align-items:center; gap:20px; padding:22px 28px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><p style="font-size:14px; font-weight:600; color:#ec4e0b;">02</p></div>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414;">Reusable environments</h3><p style="font-size:15px; color:#888; margin-top:3px;">Shareable, modular, deployable across use cases</p></div>
+      </div>
+      <div class="card-l" style="display:flex; align-items:center; gap:20px; padding:22px 28px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><p style="font-size:14px; font-weight:600; color:#ec4e0b;">03</p></div>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414;">Simulation-ready assets</h3><p style="font-size:15px; color:#888; margin-top:3px;">Pre-built for physical AI and sim pipelines</p></div>
+      </div>
+      <div class="card-l" style="display:flex; align-items:center; gap:20px; padding:22px 28px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><p style="font-size:14px; font-weight:600; color:#ec4e0b;">04</p></div>
+        <div><h3 style="font-size:20px; font-weight:500; color:#141414;">Robotics inputs</h3><p style="font-size:15px; color:#888; margin-top:3px;">Training data for next-gen robotic systems</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- Right: 2x2 image grid -->
+  <div style="flex:1; height:100%; display:grid; grid-template-columns:1fr 1fr; gap:3px; padding-bottom:64px;">
+    <div style="background-image:var(--mattress1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--outdoordining1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--lamp1); background-size:cover; background-position:center;"></div>
+    <div style="background-image:var(--bed2); background-size:cover; background-position:center;"></div>
+  </div>
+  <div class="footer"><span class="footer-label">Outputs & Environments</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S11 — DIFFERENTIATION
+     Dark · Clean two columns
+═══════════════════════════════════ -->
+<div class="slide" style="background:#141414;">
+  <div style="width:50%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 80px 128px; border-right:1px solid rgba(255,255,255,0.07);">
+    <div class="ol">What Makes This Different</div>
+    <h2 style="font-size:52px; font-weight:400; color:#fff; letter-spacing:-1.5px; line-height:1.15; margin-bottom:48px;">Most solutions focus on <span class="accent">one layer</span></h2>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="padding:22px 28px; border:1px solid rgba(255,255,255,0.07); border-radius:10px; display:flex; align-items:center; gap:18px;">
+        <div style="width:8px; height:8px; border-radius:50%; background:#2a2a2a; flex-shrink:0;"></div>
+        <p style="font-size:20px; color:#444;">Configurators</p>
+      </div>
+      <div style="padding:22px 28px; border:1px solid rgba(255,255,255,0.07); border-radius:10px; display:flex; align-items:center; gap:18px;">
+        <div style="width:8px; height:8px; border-radius:50%; background:#2a2a2a; flex-shrink:0;"></div>
+        <p style="font-size:20px; color:#444;">Content generation</p>
+      </div>
+      <div style="padding:22px 28px; border:1px solid rgba(255,255,255,0.07); border-radius:10px; display:flex; align-items:center; gap:18px;">
+        <div style="width:8px; height:8px; border-radius:50%; background:#2a2a2a; flex-shrink:0;"></div>
+        <p style="font-size:20px; color:#444;">Asset management</p>
+      </div>
+      <div style="padding:22px 28px; border:1px solid rgba(255,255,255,0.07); border-radius:10px; display:flex; align-items:center; gap:18px;">
+        <div style="width:8px; height:8px; border-radius:50%; background:#2a2a2a; flex-shrink:0;"></div>
+        <p style="font-size:20px; color:#444;">Simulation data</p>
+      </div>
+    </div>
+  </div>
+  <div style="width:50%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 80px 128px;">
+    <p style="font-size:52px; font-weight:600; color:#ec4e0b; line-height:1.1; margin-bottom:24px;">We connect all of them.</p>
+    <p style="font-size:21px; color:#888; line-height:1.65; margin-bottom:48px;">Imagine OS is one unified system spanning every layer — from product data to environments, from content to simulation, from interface to agent control.</p>
+    <div style="padding:28px 32px; background:rgba(236,78,11,0.08); border:1px solid rgba(236,78,11,0.2); border-radius:10px;">
+      <p style="font-size:19px; color:#ec4e0b; font-weight:500;">One system. Zero silos. Full lifecycle.</p>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Differentiation</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S12 — PLATFORM OVERVIEW
+     Light · Left description · Right stack
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8;">
+  <div style="width:38%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 72px 128px; border-right:1px solid rgba(0,0,0,0.08); flex-shrink:0;">
+    <div class="ol">Platform Overview</div>
+    <h2 style="font-size:52px; font-weight:400; color:#141414; letter-spacing:-1.5px; line-height:1.15; margin-bottom:24px;">Seven <span class="accent">connected</span> layers</h2>
+    <p style="font-size:19px; color:#666; line-height:1.65;">From product foundation to agent control — every layer is built to flow into the next, creating a seamless system.</p>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:80px 80px 128px; gap:12px;">
+    <div class="card-l" style="padding:20px 28px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#141414;">Product Systems</p><p style="font-size:14px; color:#aaa;">Foundation layer</p></div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card-l" style="padding:20px 28px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#141414;">Interactive Experiences</p><p style="font-size:14px; color:#aaa;">Explore & configure</p></div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card-l" style="padding:20px 28px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#141414;">Outputs & Assets</p><p style="font-size:14px; color:#aaa;">Generate at any scale</p></div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card-l" style="padding:20px 28px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#141414;">Environments & SimReady</p><p style="font-size:14px; color:#aaa;">Deploy everywhere</p></div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card-l" style="padding:20px 28px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#141414;">Developer Platform</p><p style="font-size:14px; color:#aaa;">Build & integrate</p></div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card-l" style="padding:20px 28px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#141414;">Dashboard & Operations</p><p style="font-size:14px; color:#aaa;">Monitor the full system</p></div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <div style="padding:20px 28px; background:rgba(236,78,11,0.08); border:1px solid rgba(236,78,11,0.25); border-radius:10px; display:flex; align-items:center; gap:20px;">
+      <div style="width:38px; height:38px; border-radius:8px; background:rgba(236,78,11,0.2); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4e0b" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></div>
+      <div style="flex:1;"><p style="font-size:18px; font-weight:500; color:#ec4e0b;">Agent Layer</p><p style="font-size:14px; color:#c4703a;">Control everything across all layers</p></div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Platform Overview</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S13 — WHY AGENTS MATTER
+     Dark · Left content · Right bedroom image
+═══════════════════════════════════ -->
+<div class="slide" style="background:#141414;">
+  <!-- Left content -->
+  <div style="width:52%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 80px 128px; flex-shrink:0;">
+    <div class="ol">Why Agents Matter</div>
+    <h2 style="font-size:52px; font-weight:400; color:#fff; letter-spacing:-1.5px; line-height:1.15; margin-bottom:16px;">The platform gets <span class="accent">easier</span> as it gets more powerful</h2>
+    <p style="font-size:19px; color:#555; line-height:1.6; margin-bottom:48px;">Agents reduce friction across the entire system — not just one step.</p>
+    <div style="display:flex; flex-direction:column; gap:0;">
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(255,255,255,0.07);">
+        <span style="font-size:28px; font-weight:600; color:#ec4e0b; line-height:1; width:32px; flex-shrink:0;">01</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#fff; margin-bottom:6px;">Faster configuration</h3><p style="font-size:16px; color:#555;">Intent replaces manual steps</p></div>
+      </div>
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(255,255,255,0.07);">
+        <span style="font-size:28px; font-weight:600; color:#ec4e0b; line-height:1; width:32px; flex-shrink:0;">02</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#fff; margin-bottom:6px;">Faster output creation</h3><p style="font-size:16px; color:#555;">Automated pipelines at any scale</p></div>
+      </div>
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(255,255,255,0.07);">
+        <span style="font-size:28px; font-weight:600; color:#ec4e0b; line-height:1; width:32px; flex-shrink:0;">03</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#fff; margin-bottom:6px;">Easier navigation of complexity</h3><p style="font-size:16px; color:#555;">Natural language makes complex tasks accessible</p></div>
+      </div>
+      <div style="display:flex; gap:24px; padding:24px 0; border-top:1px solid rgba(255,255,255,0.07); border-bottom:1px solid rgba(255,255,255,0.07);">
+        <span style="font-size:28px; font-weight:600; color:#ec4e0b; line-height:1; width:32px; flex-shrink:0;">04</span>
+        <div><h3 style="font-size:20px; font-weight:500; color:#fff; margin-bottom:6px;">More accessible workflows</h3><p style="font-size:16px; color:#555;">Any user can operate the full platform</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- Right image -->
+  <div style="flex:1; height:100%; position:relative; overflow:hidden;">
+    <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Corbel%20King%20Bed%20Frame/Corbel%20King%20Bed%20Frame_image%201.webp" class="img-fill" alt="Bedroom">
+    <div style="position:absolute; inset:0; background:linear-gradient(to right, #141414 0%, transparent 12%);"></div>
+  </div>
+  <div class="footer"><span class="footer-label">Why Agents Matter</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S14 — WHY THIS MATTERS
+     Light · Left image · Right list
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8;">
+  <!-- Left image -->
+  <div style="width:46%; height:100%; position:relative; overflow:hidden; flex-shrink:0;">
+    <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Modern%20Lounge%20Chair/Modern%20Lounge%20Chair_image%201.webp" class="img-fill" alt="Lounge Chair">
+    <div style="position:absolute; inset:0; background:linear-gradient(to left, #f2ede8 0%, transparent 10%);"></div>
+  </div>
+  <!-- Right content -->
+  <div style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:center; padding:88px 80px 128px;">
+    <div class="ol">Why This Matters</div>
+    <h2 style="font-size:48px; font-weight:400; color:#141414; letter-spacing:-1.5px; line-height:1.15; margin-bottom:44px;">This enables a new era of <span class="accent">product operations</span></h2>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card-l" style="padding:20px 24px; display:flex; gap:16px; align-items:flex-start;">
+        <div style="width:4px; height:auto; background:#ec4e0b; align-self:stretch; border-radius:2px; flex-shrink:0;"></div>
+        <div><h3 style="font-size:19px; font-weight:500; color:#141414; margin-bottom:4px;">Scalable content creation</h3><p style="font-size:15px; color:#888; line-height:1.5;">Any volume, without added cost or time</p></div>
+      </div>
+      <div class="card-l" style="padding:20px 24px; display:flex; gap:16px; align-items:flex-start;">
+        <div style="width:4px; height:auto; background:#ec4e0b; align-self:stretch; border-radius:2px; flex-shrink:0;"></div>
+        <div><h3 style="font-size:19px; font-weight:500; color:#141414; margin-bottom:4px;">Consistent product representation</h3><p style="font-size:15px; color:#888; line-height:1.5;">One source of truth across every channel</p></div>
+      </div>
+      <div class="card-l" style="padding:20px 24px; display:flex; gap:16px; align-items:flex-start;">
+        <div style="width:4px; height:auto; background:#ec4e0b; align-self:stretch; border-radius:2px; flex-shrink:0;"></div>
+        <div><h3 style="font-size:19px; font-weight:500; color:#141414; margin-bottom:4px;">Simulation-ready pipelines</h3><p style="font-size:15px; color:#888; line-height:1.5;">Pre-built for physical AI and robotics workflows</p></div>
+      </div>
+      <div class="card-l" style="padding:20px 24px; display:flex; gap:16px; align-items:flex-start;">
+        <div style="width:4px; height:auto; background:#ec4e0b; align-self:stretch; border-radius:2px; flex-shrink:0;"></div>
+        <div><h3 style="font-size:19px; font-weight:500; color:#141414; margin-bottom:4px;">Single source of truth</h3><p style="font-size:15px; color:#888; line-height:1.5;">Every team, every tool, every use case — unified</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Why This Matters</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S15 — PROTOTYPING
+     Dark · 3 full-height image cards
+═══════════════════════════════════ -->
+<div class="slide" style="background:#141414; flex-direction:column;">
+  <div style="padding:64px 64px 32px; flex-shrink:0;">
+    <div class="ol">What We're Prototyping</div>
+    <h2 style="font-size:48px; font-weight:400; color:#fff; letter-spacing:-1.5px; line-height:1.1;">A simplified but <span class="accent">complete</span> version of the platform</h2>
+  </div>
+  <div style="flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:3px; padding:0 64px 84px; overflow:hidden;">
+    <!-- Card 1 -->
+    <div style="position:relative; border-radius:10px; overflow:hidden;">
+      <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Outdoor/Outdoor%20Chair/Outdoor%20Chair_image%201.webp" class="img-fill" style="position:absolute; inset:0;" alt="">
+      <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.15) 60%, transparent 100%);"></div>
+      <div style="position:absolute; bottom:0; left:0; right:0; padding:36px 36px;">
+        <p style="font-size:13px; color:#ec4e0b; text-transform:uppercase; letter-spacing:2px; font-weight:500; margin-bottom:10px;">01 — 02</p>
+        <h3 style="font-size:26px; font-weight:500; color:#fff; margin-bottom:10px;">Homepage + Configurator Library</h3>
+        <p style="font-size:16px; color:rgba(255,255,255,0.55); line-height:1.5;">Imagine OS entry point — browse and launch configurators across all product categories</p>
+      </div>
+    </div>
+    <!-- Card 2 -->
+    <div style="position:relative; border-radius:10px; overflow:hidden;">
+      <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Kingston%20Sofa/Kingston%20Sofa_image%202.webp" class="img-fill" style="position:absolute; inset:0;" alt="">
+      <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.15) 60%, transparent 100%);"></div>
+      <div style="position:absolute; bottom:0; left:0; right:0; padding:36px 36px;">
+        <p style="font-size:13px; color:#ec4e0b; text-transform:uppercase; letter-spacing:2px; font-weight:500; margin-bottom:10px;">03 — 04</p>
+        <h3 style="font-size:26px; font-weight:500; color:#fff; margin-bottom:10px;">Interactive Experiences + Environments</h3>
+        <p style="font-size:16px; color:rgba(255,255,255,0.55); line-height:1.5;">Live product interaction, direct and agent-controlled — generate and deploy into environments</p>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div style="position:relative; border-radius:10px; overflow:hidden;">
+      <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Lighting/Marilyn%20Chandelier/Marilyn%20Chandelier_image%202.webp" class="img-fill" style="position:absolute; inset:0;" alt="">
+      <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.15) 60%, transparent 100%);"></div>
+      <div style="position:absolute; bottom:0; left:0; right:0; padding:36px 36px;">
+        <p style="font-size:13px; color:#ec4e0b; text-transform:uppercase; letter-spacing:2px; font-weight:500; margin-bottom:10px;">05 — 06</p>
+        <h3 style="font-size:26px; font-weight:500; color:#fff; margin-bottom:10px;">Developer Layer + Dashboard</h3>
+        <p style="font-size:16px; color:rgba(255,255,255,0.55); line-height:1.5;">API access, integrations, and full operations monitoring in a single unified view</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Prototype Scope</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S16 — SUCCESS CRITERIA
+     Light · 4 large cards, bigger text
+═══════════════════════════════════ -->
+<div class="slide" style="background:#f2ede8; flex-direction:column; align-items:center; justify-content:center; padding:80px 100px;">
+  <div style="text-align:center; margin-bottom:52px;">
+    <div class="ol" style="justify-content:center; display:flex;">Success Criteria</div>
+    <h2 style="font-size:52px; font-weight:400; color:#141414; letter-spacing:-1.5px;">We know <span class="accent">this is working</span> if</h2>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%; max-width:1500px;">
+    <div class="card-l" style="padding:52px 56px; display:flex; gap:32px; align-items:flex-start;">
+      <span style="font-size:56px; font-weight:700; color:#ec4e0b; line-height:1; flex-shrink:0;">01</span>
+      <div><h3 style="font-size:26px; font-weight:500; color:#141414; margin-bottom:14px;">Immediately understandable</h3><p style="font-size:18px; color:#888; line-height:1.6;">Platform purpose and value are clear from the first moment — no explanation required</p></div>
+    </div>
+    <div class="card-l" style="padding:52px 56px; display:flex; gap:32px; align-items:flex-start;">
+      <span style="font-size:56px; font-weight:700; color:#ec4e0b; line-height:1; flex-shrink:0;">02</span>
+      <div><h3 style="font-size:26px; font-weight:500; color:#141414; margin-bottom:14px;">Feels like a connected system</h3><p style="font-size:18px; color:#888; line-height:1.6;">Every part flows into and reinforces every other part — nothing feels isolated</p></div>
+    </div>
+    <div class="card-l" style="padding:52px 56px; display:flex; gap:32px; align-items:flex-start;">
+      <span style="font-size:56px; font-weight:700; color:#ec4e0b; line-height:1; flex-shrink:0;">03</span>
+      <div><h3 style="font-size:26px; font-weight:500; color:#141414; margin-bottom:14px;">Demonstrates real depth</h3><p style="font-size:18px; color:#888; line-height:1.6;">The breadth of use cases is concrete and believable, not hypothetical</p></div>
+    </div>
+    <div class="card-l" style="padding:52px 56px; display:flex; gap:32px; align-items:flex-start;">
+      <span style="font-size:56px; font-weight:700; color:#ec4e0b; line-height:1; flex-shrink:0;">04</span>
+      <div><h3 style="font-size:26px; font-weight:500; color:#141414; margin-bottom:14px;">Clearly differentiates</h3><p style="font-size:18px; color:#888; line-height:1.6;">No other product does what Imagine OS does, end to end, in one system</p></div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-label">Success Criteria</span><img src="../../assets/Logos/Horizontal Light.png" class="footer-logo" alt="imagine.io"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     S17 — CLOSING
+     Full-bleed bg image + dark overlay
+═══════════════════════════════════ -->
+<div class="slide" style="position:relative; flex-direction:column; align-items:center; justify-content:center;">
+  <img src="https://raw.githubusercontent.com/imaginevipin/imagine-assets-library/main/02%20Lifestyle/Furniture/Melrose%20Upholstered%20Sectional/Melrose%20Upholstered%20Sectional_image%202.webp" class="img-fill" style="position:absolute; inset:0;" alt="bg">
+  <div style="position:absolute; inset:0; background:rgba(6,6,6,0.78);"></div>
+  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center; padding:80px 160px;">
+    <img src="../../assets/Logos/Horizontal Light.png" alt="imagine.io" style="height:34px; margin-bottom:72px; opacity:0.65;">
+    <blockquote style="font-size:40px; font-weight:400; color:#fff; line-height:1.4; letter-spacing:-0.5px; max-width:1200px;">
+      Imagine OS transforms products into <span class="accent">interactive systems</span><br>
+      that can be controlled through interface or intent,<br>
+      and deployed across <span class="accent">digital, simulated, and physical</span> environments.
+    </blockquote>
+    <div style="width:72px; height:2px; background:#ec4e0b; margin:52px auto;"></div>
+    <p style="font-size:20px; color:rgba(255,255,255,0.4); letter-spacing:0.3px;">This is how products should work going forward.</p>
+  </div>
+</div>
+
+</div><!-- /deck-wrapper -->
+
+<!-- Navigation -->
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+  <span class="slide-counter" id="counter">1 / 17</span>
+  <button class="nav-btn" onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+function scaleSlides() {
+  const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  const dx = (window.innerWidth  - 1920 * scale) / 2;
+  const dy = (window.innerHeight - 1080 * scale) / 2;
+  const deck = document.getElementById('deck');
+  deck.style.transformOrigin = 'top left';
+  deck.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+}
+
+function showSlide(n) {
+  slides[current].classList.remove('active');
+  current = (n + total) % total;
+  slides[current].classList.add('active');
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+}
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+});
+window.addEventListener('resize', scaleSlides);
+scaleSlides();
+</script>
+</body>
+</html>
